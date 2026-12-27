@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8atiers — Minecraft PvP Rankings</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mcBg: '#0c1118',
+            mcHeader: '#0a0e14',
+            mcSurface: '#131b26',
+            mcSurfaceHover: '#1a2433',
+            mcBorder: '#232f42',
+            mcMuted: '#7e8da4',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0c1118;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.06) 0%, transparent 55%),
+        radial-gradient(ellipse at 100% 30%, rgba(56, 189, 248, 0.04) 0%, transparent 45%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0c1118; }
+    ::-webkit-scrollbar-thumb { background: #232f42; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Modal & card animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Podium Rank Badges */
+    .rank-1 {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 45%, #b45309 100%);
+      color: #0c1118;
+      box-shadow: 0 0 22px -4px rgba(250, 204, 21, 0.45);
+    }
+    .rank-2 {
+      background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 55%, #64748b 100%);
+      color: #0c1118;
+      box-shadow: 0 0 18px -4px rgba(203, 213, 225, 0.35);
+    }
+    .rank-3 {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #78350f 100%);
+      color: #0c1118;
+      box-shadow: 0 0 18px -4px rgba(217, 119, 6, 0.4);
+    }
+    .rank-other {
+      background: #1a2433;
+      color: #cbd5e1;
+    }
+
+    /* Tier circular badge colors */
+    .tier-HT1 { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+    .tier-LT1 { border-color: #d97706; background: rgba(217, 119, 6, 0.12); color: #fbbf24; }
+    .tier-HT2 { border-color: #a855f7; background: rgba(168, 85, 247, 0.14); color: #d8b4fe; }
+    .tier-LT2 { border-color: #7c3aed; background: rgba(124, 58, 237, 0.12); color: #c4b5fd; }
+    .tier-HT3 { border-color: #ea580c; background: rgba(234, 88, 12, 0.14); color: #fdba74; }
+    .tier-LT3 { border-color: #c2410c; background: rgba(194, 65, 12, 0.12); color: #fb923c; }
+    .tier-HT4 { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
+    .tier-LT4 { border-color: #0284c7; background: rgba(2, 132, 199, 0.12); color: #38bdf8; }
+    .tier-HT5 { border-color: #64748b; background: rgba(100, 116, 139, 0.14); color: #cbd5e1; }
+    .tier-LT5 { border-color: #475569; background: rgba(71, 85, 105, 0.14); color: #94a3b8; }
+    .tier-NONE { border-color: #2b384e; border-style: dashed; background: transparent; color: #475569; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-mcBorder bg-mcHeader/95 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- Logo & Nav Links -->
+      <div class="flex items-center gap-6 lg:gap-10">
+        <a href="#" id="logoHome" class="flex items-center gap-1 select-none group">
+          <span class="text-2xl font-black tracking-tighter bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent drop-shadow-sm">
+            8A<span class="text-slate-100">TIERS</span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-semibold">
+          <button type="button" data-nav="home" class="nav-link flex items-center gap-1.5 text-mcMuted hover:text-white transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Home
+          </button>
+          <button type="button" data-nav="rankings" class="nav-link flex items-center gap-1.5 text-white transition">
+            <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            Rankings
+          </button>
+          <button type="button" data-nav="discords" class="nav-link flex items-center gap-1.5 text-mcMuted hover:text-white transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Discords
+          </button>
+          <button type="button" data-nav="api" class="nav-link flex items-center gap-1.5 text-mcMuted hover:text-white transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            API Docs
+          </button>
+        </nav>
+      </div>
+
+      <!-- Search Bar & Add Player Button -->
+      <div class="flex flex-1 sm:flex-initial items-center justify-end gap-2.5 sm:gap-3">
+        <div class="relative w-full max-w-[210px] sm:w-56">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mcMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search player..."
+            class="w-full rounded-full border border-mcBorder bg-mcSurface py-1.5 pl-9 pr-8 text-sm text-white placeholder-mcMuted outline-none transition focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20"
+          />
+          <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-mcBorder bg-mcBg px-1.5 py-0.5 font-mono text-[10px] text-mcMuted hidden sm:inline">/</span>
+        </div>
+
+        <button
+          id="btnAddOpen"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 px-3.5 py-2 text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 active:scale-95"
+        >
+          <svg class="h-4 w-4 stroke-[2.8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Add Player</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-[1400px] px-3 py-5 sm:px-6 sm:py-6">
+
+    <!-- Category Tabs Bar -->
+    <div class="mb-4 flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar" id="categoryTabs">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Server IP & Info Row -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Sync status indicator -->
+      <div class="flex items-center gap-2 text-xs font-medium text-mcMuted">
+        <span id="syncDot" class="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="syncText">Đang kết nối dữ liệu trực tuyến...</span>
+      </div>
+
+      <!-- Right: Information & Server IP -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <button
+          id="btnInfo"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-mcBorder bg-mcSurface px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-mcSurfaceHover"
+        >
+          <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>Information</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 rounded-lg border border-mcBorder bg-mcSurface px-3 py-1.5">
+          <span class="rounded bg-gradient-to-br from-rose-500 to-orange-500 px-1.5 py-0.5 font-mono text-[10px] font-black text-white shadow-sm">
+            PVP
+      <!-- Right: Information -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <button
+          id="btnInfo"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-mcBorder bg-mcSurface px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-mcSurfaceHover"
+        >
+          <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>Information</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Rankings Table Card -->
+    <div class="overflow-hidden rounded-2xl border border-mcBorder bg-mcSurface/80 shadow-2xl">
+      <div class="overflow-x-auto">
+        <div class="min-w-[820px]">
+          <!-- Table Header -->
+          <div class="grid grid-cols-[72px_1.5fr_90px_2.4fr] items-center border-b border-mcBorder/80 bg-mcHeader/60 px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-mcMuted">
+            <div class="text-center">#</div>
+            <div class="pl-2">Player</div>
+            <div class="text-center">Region</div>
+            <div class="text-center">Tiers</div>
+          </div>
+
+          <!-- Table Body -->
+          <div id="rankingsList" class="divide-y divide-mcBorder/50">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-mcMuted">
+      <p>Nhấn vào bất kỳ hàng người chơi nào để chỉnh sửa bậc Tier, điểm số hoặc xóa.</p>
+      <p>Tổng cộng: <span id="playerCount" class="font-mono font-bold text-slate-200">0</span> người chơi</p>
+    </footer>
+  </main>
+
+  <!-- Add / Edit Player Modal -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="animate-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-mcBorder bg-[#131b26] p-5 sm:p-6 shadow-2xl">
+      <div class="mb-5 flex items-center justify-between border-b border-mcBorder pb-3">
+        <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold uppercase tracking-wide text-white">
+          Add New Player to Rankings
+        </h2>
+        <button id="btnCloseModal" type="button" class="rounded-lg p-1.5 text-mcMuted transition hover:bg-mcSurfaceHover hover:text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="playerForm" class="space-y-5">
+        <input type="hidden" id="editPlayerId" />
+
+        <!-- Name & Preview Avatar -->
+        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
+          <div class="flex-1 w-full">
+            <label for="inputName" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">
+              Player Name (Minecraft IGN) <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="inputName"
+              type="text"
+              required
+              maxlength="24"
+              placeholder="e.g., ItzRealMe, Steve_PvP"
+              class="w-full rounded-xl border border-mcBorder bg-mcBg px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+            />
+          </div>
+          <div class="flex items-center gap-3 shrink-0 rounded-xl border border-mcBorder bg-mcBg px-3 py-1.5">
+            <img
+              id="avatarPreview"
+              src="https://mc-heads.net/avatar/Steve/48"
+              alt="Avatar Preview"
+              class="h-10 w-10 rounded-lg border border-mcBorder bg-slate-800 object-cover"
+              onerror="this.src='https://placehold.co/48x48/1a2433/f59e0b?text=MC'"
+            />
+            <div class="text-[11px] leading-tight text-mcMuted">
+              <div class="font-bold text-slate-200">Auto Avatar</div>
+              <div>mc-heads.net</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Title, Points, Region -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label for="inputTitle" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">
+              Rank / Title
+            </label>
+            <select
+              id="inputTitle"
+              class="w-full rounded-xl border border-mcBorder bg-mcBg px-3 py-2.5 text-sm font-medium text-white outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+            >
+              <option value="Combat Grandmaster">Combat Grandmaster</option>
+              <option value="Combat Master" selected>Combat Master</option>
+              <option value="Combat Ace">Combat Ace</option>
+              <option value="Combat Specialist">Combat Specialist</option>
+              <option value="Combat Cadet">Combat Cadet</option>
+              <option value="Combat Novice">Combat Novice</option>
+              <option value="Rookie">Rookie</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inputPoints" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">
+              Points <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="inputPoints"
+              type="number"
+              min="0"
+              max="9999"
+              required
+              value="200"
+              class="w-full rounded-xl border border-mcBorder bg-mcBg px-3.5 py-2.5 font-mono text-sm font-bold text-amber-300 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+            />
+          </div>
+
+          <div>
+            <label for="inputRegion" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">
+              Region
+            </label>
+            <select
+              id="inputRegion"
+              class="w-full rounded-xl border border-mcBorder bg-mcBg px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+            >
+              <option value="VN">VN</option>
+              <option value="NA">NA</option>
+              <option value="EU">EU</option>
+              <option value="AS">AS</option>
+              <option value="OC">OC</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Game Mode Tiers Grid -->
+        <div>
+          <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-mcMuted">
+            Game Mode Tiers (HT1 → LT5 hoặc -)
+          </label>
+          <div id="modeTierInputs" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-mcBorder pt-4">
+          <button
+            type="button"
+            id="btnDeletePlayer"
+            class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-rose-400 transition hover:bg-rose-500/20"
+          >
+            Xóa Player
+          </button>
+
+          <div class="ml-auto flex items-center gap-2.5">
+            <button
+              type="button"
+              id="btnCancelModal"
+              class="rounded-xl border border-mcBorder bg-mcBg px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-300 transition hover:bg-mcSurfaceHover hover:text-white"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              id="btnSavePlayer"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 active:scale-95"
+            >
+              <span>+ Add to Rankings</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="animate-pop w-full max-w-md rounded-2xl border border-mcBorder bg-mcSurface p-6 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Thông tin 8atiers</h3>
+        <button id="btnCloseInfo" class="rounded-lg p-1 text-mcMuted hover:bg-mcSurfaceHover hover:text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-300">
+        <p>Bảng xếp hạng PvP Minecraft <strong class="text-amber-400">8atiers</strong>, hỗ trợ đồng bộ dữ liệu trực tuyến theo thời gian thực.</p>
+        <div class="rounded-xl border border-mcBorder bg-mcBg p-3 text-xs space-y-1.5">
+          <div class="font-bold text-slate-200 uppercase tracking-wider">Ý nghĩa các bậc Tier:</div>
+          <p><span class="font-mono font-bold text-amber-400">HT1 / LT1</span> — High Tier 1 / Low Tier 1 (Cao nhất)</p>
+          <p><span class="font-mono font-bold text-purple-400">HT2 / LT2</span> — High Tier 2 / Low Tier 2</p>
+          <p><span class="font-mono font-bold text-orange-400">HT3 / LT3</span> — High Tier 3 / Low Tier 3</p>
+          <p><span class="font-mono font-bold text-sky-400">HT4 / LT4</span> — High Tier 4 / Low Tier 4</p>
+          <p><span class="font-mono font-bold text-slate-400">HT5 / LT5</span> — High Tier 5 / Low Tier 5</p>
+        </div>
+        <p class="text-xs text-mcMuted">Mọi thay đổi khi thêm, sửa hoặc xóa người chơi đều được cập nhật ngay lập tức cho tất cả mọi người đang mở trang.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="animate-pop w-full max-w-sm rounded-2xl border border-mcBorder bg-mcSurface p-6 shadow-2xl">
+      <h3 class="text-base font-bold text-white">Xác nhận xóa người chơi?</h3>
+      <p id="confirmDesc" class="mt-2 text-sm text-mcMuted">Người chơi này sẽ bị xóa khỏi bảng xếp hạng.</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="btnConfirmCancel" class="rounded-xl border border-mcBorder bg-mcBg px-4 py-2 text-xs font-bold text-slate-300 hover:bg-mcSurfaceHover">
+          Hủy
+        </button>
+        <button id="btnConfirmOk" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-600">
+          Xóa ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 translate-y-4 rounded-xl border border-mcBorder bg-mcSurface px-4 py-2.5 text-sm font-semibold text-white opacity-0 shadow-2xl transition-all duration-200">
+    Đã lưu!
+  </div>
+
+  <!-- App Logic + Real-Time Firestore Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================
+    // CONSTANTS & GAME MODES
+    // ==========================
+    const MODES = [
+      { id: 'Overall', label: 'Overall', color: '#facc15', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>` },
+      { id: 'Vanilla', label: 'Vanilla', color: '#c084fc', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polygon points="12 6 17 9 17 15 12 18 7 15 7 9 12 6"/></svg>` },
+      { id: 'UHC',     label: 'UHC',     color: '#f87171', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>` },
+      { id: 'Pot',     label: 'Pot',     color: '#fb7185', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v5l-4.5 7.5A4 4 0 0 0 9 21h6a4 4 0 0 0 3.5-5.5L14 8V3"/></svg>` },
+      { id: 'NethPot', label: 'NethPot', color: '#a78bfa', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-3H6v-2h12v2h-2v3h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>` },
+      { id: 'SMP',     label: 'SMP',     color: '#34d399', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>` },
+      { id: 'Sword',   label: 'Sword',   color: '#38bdf8', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>` },
+      { id: 'Axe',     label: 'Axe',     color: '#60a5fa', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"/><path d="M15 13 9 7l4-4 6 6h3a8 8 0 0 1-7 7z"/></svg>` },
+      { id: 'Mace',    label: 'Mace',    color: '#94a3b8', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 20 8-8"/><rect x="11" y="3" width="10" height="10" rx="2" transform="rotate(45 16 8)"/></svg>` },
+      { id: 'Spear',   label: 'Spear',   color: '#cbd5e1', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m4 20 14-14"/><path d="M15 4h5v5"/></svg>` },
+    ];
+
+    const GAME_MODES_ONLY = MODES.filter(m => m.id !== 'Overall');
+    const TIER_OPTIONS = ['-', 'HT1', 'LT1', 'HT2', 'LT2', 'HT3', 'LT3', 'HT4', 'LT4', 'HT5', 'LT5'];
+    const TIER_SCORE_ORDER = {
+      'HT1': 10, 'LT1': 9, 'HT2': 8, 'LT2': 7, 'HT3': 6, 'LT3': 5,
+      'HT4': 4, 'LT4': 3, 'HT5': 2, 'LT5': 1, '-': 0
+    };
+
+    const REGION_STYLES = {
+      'VN': 'bg-rose-500/20 text-rose-300 border-rose-500/35',
+      'NA': 'bg-rose-500/20 text-rose-300 border-rose-500/35',
+      'EU': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+      'AS': 'bg-amber-500/20 text-amber-300 border-amber-500/35',
+      'OC': 'bg-sky-500/20 text-sky-300 border-sky-500/35',
+    };
+
+    // ==========================
+    // STATE
+    // ==========================
+    let players = [];
+    let activeCategory = 'Overall';
+    let searchQuery = '';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : '8atiers-default';
+    let useCloud = false;
+    let pendingDeleteId = null;
+
+    // ==========================
+    // UI HELPERS
+    // ==========================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-4');
+      }, 2200);
+    }
+
+    function setSyncStatus(connected, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      label.textContent = text;
+      dot.className = connected
+        ? 'inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
+        : 'inline-block h-2 w-2 rounded-full bg-amber-400';
+    }
+
+    // ==========================
+    // RENDER CATEGORY TABS
+    // ==========================
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = MODES.map(m => {
+        const isActive = m.id === activeCategory;
+        const activeCls = isActive
+          ? 'bg-mcSurface border-mcBorder border-b-2 border-b-white text-white shadow-lg'
+          : 'bg-mcSurface/40 border-transparent text-mcMuted hover:bg-mcSurface hover:text-slate-200';
+        return `
+          <button
+            type="button"
+            data-cat="${m.id}"
+            class="flex shrink-0 flex-col items-center justify-center gap-1.5 rounded-t-xl border px-4 py-2.5 min-w-[78px] transition ${activeCls}"
+          >
+            <span style="color: ${isActive ? m.color : 'currentColor'}">${m.icon}</span>
+            <span class="text-xs font-bold tracking-tight">${m.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategoryTabs();
+          renderRankings();
+        });
+      });
+    }
+
+    // ==========================
+    // RENDER RANKINGS TABLE
+    // ==========================
+    function renderRankings() {
+      const list = document.getElementById('rankingsList');
+      const q = searchQuery.trim().toLowerCase();
+
+      let filtered = players.filter(p => {
+        if (q && !p.name.toLowerCase().includes(q) && !(p.title || '').toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      // Sort: if Overall -> by points desc; if specific mode -> by tier rank desc, then points desc
+      if (activeCategory === 'Overall') {
+        filtered.sort((a, b) => (b.points || 0) - (a.points || 0));
+      } else {
+        filtered.sort((a, b) => {
+          const tA = TIER_SCORE_ORDER[(a.tiers && a.tiers[activeCategory]) || '-'] || 0;
+          const tB = TIER_SCORE_ORDER[(b.tiers && b.tiers[activeCategory]) || '-'] || 0;
+          if (tB !== tA) return tB - tA;
+          return (b.points || 0) - (a.points || 0);
+        });
+      }
+
+      document.getElementById('playerCount').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-16 px-4 text-center">
+            <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-mcBorder bg-mcBg text-amber-400">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-200">
+              ${q ? 'Không tìm thấy người chơi phù hợp.' : 'Bảng xếp hạng hiện đang trống.'}
+            </p>
+            <p class="mt-1 text-xs text-mcMuted">
+              ${q
+                ? 'Hãy thử tìm kiếm bằng tên nhân vật hoặc danh hiệu khác.'
+                : 'Hãy nhấn nút <strong class="text-amber-400">+ ADD PLAYER</strong> ở góc trên để thêm người chơi đầu tiên.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map((p, index) => {
+        const rank = index + 1;
+        const rankCls = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+        const regionCls = REGION_STYLES[p.region] || 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+        const avatarUrl = `https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/48`;
+        const tiersObj = p.tiers || {};
+
+        const badgesHtml = GAME_MODES_ONLY.map(m => {
+          const tVal = tiersObj[m.id] || '-';
+          const tClass = tVal === '-' ? 'tier-NONE' : `tier-${tVal}`;
+          const highlight = activeCategory === m.id ? 'ring-2 ring-white/60 scale-105' : '';
+          return `
+            <div class="flex flex-col items-center gap-1" title="${m.label}: ${tVal}">
+              <div class="flex h-8 w-8 items-center justify-center rounded-full border-2 transition ${tClass} ${highlight}" style="${tVal !== '-' ? `color:${m.color}` : ''}">
+                ${tVal !== '-' ? m.icon : `<span class="text-[11px] font-bold text-slate-600">·</span>`}
+              </div>
+              <span class="font-mono text-[10px] font-extrabold leading-none ${tVal !== '-' ? 'text-slate-200' : 'text-slate-600'}">${tVal}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div
+            data-player-id="${escapeHtml(p.id)}"
+            class="group grid grid-cols-[72px_1.5fr_90px_2.4fr] items-center px-4 py-3 cursor-pointer transition hover:bg-mcSurfaceHover/90"
+          >
+            <!-- Rank Number -->
+            <div class="flex justify-center">
+              <div class="flex h-11 w-12 items-center justify-center rounded-xl font-black italic text-lg ${rankCls}">
+                ${rank}.
+              </div>
+            </div>
+
+            <!-- Avatar + Name + Title/Points -->
+            <div class="flex items-center gap-3.5 pl-2 min-w-0">
+              <img
+                src="${avatarUrl}"
+                alt="${escapeHtml(p.name)}"
+                class="h-11 w-11 shrink-0 rounded-lg border border-mcBorder bg-mcBg object-cover shadow-md transition group-hover:scale-105"
+                onerror="this.src='https://placehold.co/48x48/1a2433/f59e0b?text=${encodeURIComponent((p.name || 'MC').slice(0,2).toUpperCase())}'"
+              />
+              <div class="min-w-0">
+                <div class="truncate text-base font-extrabold text-white group-hover:text-amber-300 transition">
+                  ${escapeHtml(p.name)}
+                </div>
+                <div class="flex items-center gap-1.5 text-xs text-mcMuted">
+                  <span class="inline-block h-2 w-2 rounded-sm ${rank <= 3 ? 'bg-amber-400' : 'bg-rose-400'}"></span>
+                  <span class="truncate font-medium text-slate-300">${escapeHtml(p.title || 'Combat Novice')}</span>
+                  <span class="font-mono text-[11px] text-mcMuted">(${p.points || 0} points)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Region Badge -->
+            <div class="flex justify-center">
+              <span class="inline-flex h-8 w-11 items-center justify-center rounded-lg border font-mono text-xs font-extrabold ${regionCls}">
+                ${escapeHtml(p.region || 'VN')}
+              </span>
+            </div>
+
+            <!-- Tier Badges -->
+            <div class="flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap">
+              ${badgesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Attach click-to-edit
+      list.querySelectorAll('[data-player-id]').forEach(row => {
+        row.addEventListener('click', () => openEditModal(row.dataset.playerId));
+      });
+    }
+
+    // ==========================
+    // MODAL FORM: MODE TIER SELECTS
+    // ==========================
+    function renderModeTierSelects(existingTiers = {}) {
+      const container = document.getElementById('modeTierInputs');
+      container.innerHTML = GAME_MODES_ONLY.map(m => {
+        const currentVal = existingTiers[m.id] || '-';
+        const optionsHtml = TIER_OPTIONS.map(t => `<option value="${t}" ${t === currentVal ? 'selected' : ''}>${t}</option>`).join('');
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-mcBorder bg-mcBg px-3 py-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span style="color:${m.color}">${m.icon}</span>
+              <span class="truncate text-xs font-bold text-slate-200">${m.label}</span>
+            </div>
+            <select
+              data-mode-tier="${m.id}"
+              class="rounded-lg border border-mcBorder bg-mcSurface px-2 py-1 font-mono text-xs font-bold text-amber-300 outline-none focus:border-amber-500"
+            >
+              ${optionsHtml}
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add New Player to Rankings';
+      document.getElementById('editPlayerId').value = '';
+      document.getElementById('inputName').value = '';
+      document.getElementById('inputTitle').value = 'Combat Master';
+      document.getElementById('inputPoints').value = '200';
+      document.getElementById('inputRegion').value = 'VN';
+      document.getElementById('avatarPreview').src = 'https://mc-heads.net/avatar/Steve/48';
+      document.getElementById('btnDeletePlayer').classList.add('hidden');
+      document.getElementById('btnSavePlayer').textContent = '+ Add to Rankings';
+      renderModeTierSelects({});
+
+      const modal = document.getElementById('playerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('inputName').focus(), 60);
+    }
+
+    function openEditModal(id) {
+      const p = players.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById('modalTitle').textContent = `Edit Player: ${p.name}`;
+      document.getElementById('editPlayerId').value = p.id;
+      document.getElementById('inputName').value = p.name;
+      document.getElementById('inputTitle').value = p.title || 'Combat Master';
+      document.getElementById('inputPoints').value = p.points ?? 0;
+      document.getElementById('inputRegion').value = p.region || 'VN';
+      document.getElementById('avatarPreview').src = `https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/48`;
+      document.getElementById('btnDeletePlayer').classList.remove('hidden');
+      document.getElementById('btnSavePlayer').textContent = 'Save Changes';
+      renderModeTierSelects(p.tiers || {});
+
+      const modal = document.getElementById('playerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePlayerModal() {
+      const modal = document.getElementById('playerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Live avatar preview update
+    let previewDebounce = null;
+    document.getElementById('inputName').addEventListener('input', (e) => {
+      clearTimeout(previewDebounce);
+      const val = e.target.value.trim() || 'Steve';
+      previewDebounce = setTimeout(() => {
+        document.getElementById('avatarPreview').src = `https://mc-heads.net/avatar/${encodeURIComponent(val)}/48`;
+      }, 300);
+    });
+
+    // ==========================
+    // CRUD OPERATIONS (Cloud or Fallback)
+    // ==========================
+    async function savePlayerData(playerObj) {
+      if (useCloud && currentUser && db) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'players', playerObj.id);
+          await setDoc(ref, playerObj);
+          showToast(`Đã lưu ${playerObj.name} (đồng bộ trực tuyến)!`);
+        } catch (err) {
+          console.error('Firestore save error:', err);
+          showToast('Lỗi lưu dữ liệu trực tuyến!');
+        }
+      } else {
+        const idx = players.findIndex(p => p.id === playerObj.id);
+        if (idx !== -1) players[idx] = playerObj;
+        else players.push(playerObj);
+        renderRankings();
+        showToast(`Đã lưu ${playerObj.name}!`);
+      }
+    }
+
+    async function deletePlayerData(id) {
+      if (useCloud && currentUser && db) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'players', id);
+          await deleteDoc(ref);
+          showToast('Đã xóa người chơi!');
+        } catch (err) {
+          console.error('Firestore delete error:', err);
+          showToast('Lỗi xóa dữ liệu!');
+        }
+      } else {
+        players = players.filter(p => p.id !== id);
+        renderRankings();
+        showToast('Đã xóa người chơi!');
+      }
+    }
+
+    // ==========================
+    // FIREBASE INITIALIZATION
+    // ==========================
+    async function initRealtimeDb() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          // Offline / standalone fallback
+          useCloud = false;
+          players = [];
+          setSyncStatus(false, 'Chế độ cục bộ (sẵn sàng triển khai Firebase)');
+          renderRankings();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('Không thể xác thực người dùng.');
+
+        useCloud = true;
+        setSyncStatus(true, 'Live Sync đang bật (tự động cập nhật cho mọi người)');
+
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+
+        // Listen for real-time updates (no auto-seeding of sample players)
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            players = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderRankings();
+          },
+          (error) => {
+            console.error('onSnapshot error:', error);
+            setSyncStatus(false, 'Lỗi kết nối dữ liệu trực tuyến');
+          }
+        );
+      } catch (err) {
+        console.warn('Fallback to empty state:', err);
+        useCloud = false;
+        players = [];
+        setSyncStatus(false, 'Chế độ cục bộ (chưa có dữ liệu)');
+        renderRankings();
+      }
+    }
+
+    // ==========================
+    // EVENT LISTENERS
+    // ==========================
+    document.getElementById('btnAddOpen').addEventListener('click', openAddModal);
+    document.getElementById('btnCloseModal').addEventListener('click', closePlayerModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closePlayerModal);
+    document.getElementById('playerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'playerModal') closePlayerModal();
+    });
+
+    document.getElementById('playerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const existingId = document.getElementById('editPlayerId').value;
+      const name = document.getElementById('inputName').value.trim();
+      const title = document.getElementById('inputTitle').value;
+      const points = Math.max(0, parseInt(document.getElementById('inputPoints').value, 10) || 0);
+      const region = document.getElementById('inputRegion').value;
+
+      if (!name) return;
+
+      const tiers = {};
+      document.querySelectorAll('[data-mode-tier]').forEach(sel => {
+        tiers[sel.dataset.modeTier] = sel.value;
+      });
+
+      const id = existingId || (name.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'p') + '_' + Date.now().toString(36);
+      await savePlayerData({ id, name, title, points, region, tiers });
+      closePlayerModal();
+    });
+
+    // Delete confirmation
+    document.getElementById('btnDeletePlayer').addEventListener('click', () => {
+      const id = document.getElementById('editPlayerId').value;
+      const name = document.getElementById('inputName').value;
+      if (!id) return;
+      pendingDeleteId = id;
+      document.getElementById('confirmDesc').textContent = `Bạn có chắc muốn xóa "${name}" khỏi bảng xếp hạng?`;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('confirmModal').classList.add('flex');
+    });
+
+    document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+      pendingDeleteId = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+    });
+
+    document.getElementById('btnConfirmOk').addEventListener('click', async () => {
+      if (pendingDeleteId) {
+        await deletePlayerData(pendingDeleteId);
+        pendingDeleteId = null;
+      }
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+      closePlayerModal();
+    });
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderRankings();
+    });
+
+    // Keyboard shortcut '/' to focus search, Escape to close modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      } else if (e.key === 'Escape') {
+        closePlayerModal();
+        document.getElementById('infoModal').classList.add('hidden');
+        document.getElementById('infoModal').classList.remove('flex');
+        document.getElementById('confirmModal').classList.add('hidden');
+        document.getElementById('confirmModal').classList.remove('flex');
+      }
+    });
+
+    // Info modal
+    document.getElementById('btnInfo').addEventListener('click', () => {
+      document.getElementById('infoModal').classList.remove('hidden');
+      document.getElementById('infoModal').classList.add('flex');
+    });
+    document.getElementById('btnCloseInfo').addEventListener('click', () => {
+      document.getElementById('infoModal').classList.add('hidden');
+      document.getElementById('infoModal').classList.remove('flex');
+    });
+    document.getElementById('infoModal').addEventListener('click', (e) => {
+      if (e.target.id === 'infoModal') {
+        document.getElementById('infoModal').classList.add('hidden');
+        document.getElementById('infoModal').classList.remove('flex');
+      }
+    });
+
+    // Nav links toast
+    document.querySelectorAll('.nav-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.nav !== 'rankings') {
+          showToast(`Đang xem mục Rankings — ${btn.dataset.nav.toUpperCase()} đang phát triển.`);
+        }
+      });
+    });
+
+    // Boot
+    renderCategoryTabs();
+    renderRankings();
+    initRealtimeDb();
+  </script>
+</body>
+</html>
