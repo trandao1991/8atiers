@@ -150,7 +150,8 @@
       <p>Tổng cộng: <span id="playerCount" class="font-mono font-bold text-slate-200">0</span> người chơi</p>
     </footer>
   </main>
-<!-- Add / Edit Player Modal -->
+
+  <!-- Add / Edit Player Modal -->
   <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="animate-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-mcBorder bg-[#131b26] p-5 sm:p-6 shadow-2xl">
       <div class="mb-5 flex items-center justify-between border-b border-mcBorder pb-3">
@@ -208,8 +209,8 @@
             </select>
           </div>
           <div>
-            <label for="inputPoints" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">Points *</label>
-            <input id="inputPoints" type="number" min="0" max="9999" required value="200" class="w-full rounded-xl border border-mcBorder bg-mcBg px-3.5 py-2.5 font-mono text-sm font-bold text-amber-300 outline-none focus:border-amber-500" />
+            <label for="inputPoints" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">Points (Auto MCTiers)</label>
+            <input id="inputPoints" type="number" min="0" max="9999" readonly value="0" class="w-full rounded-xl border border-mcBorder bg-mcBg/70 px-3.5 py-2.5 font-mono text-sm font-bold text-amber-300 outline-none cursor-not-allowed" />
           </div>
           <div>
             <label for="inputRegion" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">Region</label>
@@ -257,12 +258,12 @@
       <div class="space-y-3 text-sm text-slate-300">
         <p>Bảng xếp hạng PvP Minecraft <strong class="text-amber-400">8atiers</strong>, đồng bộ thời gian thực qua Firestore.</p>
         <div class="rounded-xl border border-mcBorder bg-mcBg p-3 text-xs space-y-1.5">
-          <div class="font-bold text-slate-200 uppercase tracking-wider">Ý nghĩa các bậc Tier:</div>
-          <p><span class="font-mono font-bold text-amber-400">HT1 / LT1</span> — High Tier 1 / Low Tier 1 (Cao nhất)</p>
-          <p><span class="font-mono font-bold text-purple-400">HT2 / LT2</span> — High Tier 2 / Low Tier 2</p>
-          <p><span class="font-mono font-bold text-orange-400">HT3 / LT3</span> — High Tier 3 / Low Tier 3</p>
-          <p><span class="font-mono font-bold text-sky-400">HT4 / LT4</span> — High Tier 4 / Low Tier 4</p>
-          <p><span class="font-mono font-bold text-slate-400">HT5 / LT5</span> — High Tier 5 / Low Tier 5</p>
+          <div class="font-bold text-slate-200 uppercase tracking-wider">Ý nghĩa các bậc Tier (MCTiers):</div>
+          <p><span class="font-mono font-bold text-amber-400">HT1 / LT1</span> — 60 / 45 pts</p>
+          <p><span class="font-mono font-bold text-purple-400">HT2 / LT2</span> — 30 / 20 pts</p>
+          <p><span class="font-mono font-bold text-orange-400">HT3 / LT3</span> — 16 / 10 pts</p>
+          <p><span class="font-mono font-bold text-sky-400">HT4 / LT4</span> — 6 / 4 pts</p>
+          <p><span class="font-mono font-bold text-slate-400">HT5 / LT5</span> — 3 / 2 pts</p>
         </div>
       </div>
     </div>
@@ -304,6 +305,16 @@
     const GAME_MODES_ONLY = MODES.filter(m => m.id !== 'Overall');
     const TIER_OPTIONS = ['-', 'HT1', 'LT1', 'HT2', 'LT2', 'HT3', 'LT3', 'HT4', 'LT4', 'HT5', 'LT5'];
     const TIER_SCORE_ORDER = { HT1:10, LT1:9, HT2:8, LT2:7, HT3:6, LT3:5, HT4:4, LT4:3, HT5:2, LT5:1, '-':0 };
+
+    const MCTIERS_POINTS = {
+      HT1: 60, LT1: 45,
+      HT2: 30, LT2: 20,
+      HT3: 16, LT3: 10,
+      HT4: 6,  LT4: 4,
+      HT5: 3,  LT5: 2,
+      '-': 0
+    };
+
     const REGION_STYLES = {
       VN: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
       NA: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
@@ -317,6 +328,25 @@
     let searchQuery = '';
     let db = null;
     let useCloud = false;
+
+    function calculatePointsFromTiers(tiersObj = {}) {
+      let total = 0;
+      for (const m of GAME_MODES_ONLY) {
+        const t = String(tiersObj[m.id] || '-').trim().toUpperCase();
+        total += MCTIERS_POINTS[t] || 0;
+      }
+      return total;
+    }
+
+    function updatePointsInputFromForm() {
+      const tiers = {};
+      document.querySelectorAll('.mode-tier-select').forEach(sel => {
+        tiers[sel.dataset.mode] = sel.value;
+      });
+      const pts = calculatePointsFromTiers(tiers);
+      document.getElementById('inputPoints').value = pts;
+      return pts;
+    }
 
     function setSyncStatus(connected, text) {
       const dot = document.getElementById('syncDot');
@@ -398,6 +428,9 @@
           </div>
         `;
       }).join('');
+      container.querySelectorAll('.mode-tier-select').forEach(sel => {
+        sel.addEventListener('change', updatePointsInputFromForm);
+      });
     }
 
     function renderRankings() {
@@ -484,11 +517,12 @@
       document.getElementById('btnSavePlayer').textContent = '+ Add to Rankings';
       document.getElementById('editPlayerId').value = '';
       document.getElementById('playerForm').reset();
-      document.getElementById('inputPoints').value = 200;
+      document.getElementById('inputPoints').value = 0;
       document.getElementById('inputRegion').value = 'VN';
       document.getElementById('btnDeletePlayer').classList.add('hidden');
       avatarPreview.src = 'https://mc-heads.net/avatar/Steve/48';
       renderModeTierInputs({});
+      updatePointsInputFromForm();
       playerModal.classList.remove('hidden');
       playerModal.classList.add('flex');
     }
@@ -501,11 +535,11 @@
       document.getElementById('editPlayerId').value = p.id;
       document.getElementById('inputName').value = p.name;
       document.getElementById('inputTitle').value = p.title || 'Combat Master';
-      document.getElementById('inputPoints').value = p.points || 0;
       document.getElementById('inputRegion').value = p.region || 'VN';
       document.getElementById('btnDeletePlayer').classList.remove('hidden');
       avatarPreview.src = `https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/48`;
       renderModeTierInputs(p.tiers || {});
+      updatePointsInputFromForm();
       playerModal.classList.remove('hidden');
       playerModal.classList.add('flex');
     }
@@ -532,11 +566,14 @@
       document.querySelectorAll('.mode-tier-select').forEach(sel => {
         tiers[sel.dataset.mode] = sel.value;
       });
+      const points = calculatePointsFromTiers(tiers);
+      document.getElementById('inputPoints').value = points;
+
       const data = {
         id,
         name: inputName.value.trim(),
         title: document.getElementById('inputTitle').value,
-        points: parseInt(document.getElementById('inputPoints').value, 10) || 0,
+        points,
         region: document.getElementById('inputRegion').value,
         tiers
       };
