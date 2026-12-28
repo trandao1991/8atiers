@@ -125,4 +125,496 @@
         id="btnInfo"
         class="inline-flex items-center gap-1.5 rounded-lg border border-mcBorder bg-mcSurface px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-mcSurfaceHover"
       >
-        <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.0
+        <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Information</span>
+      </button>
+    </div>
+
+    <!-- Rankings Table Card -->
+    <div class="overflow-hidden rounded-2xl border border-mcBorder bg-mcSurface/80 shadow-2xl">
+      <div class="overflow-x-auto">
+        <div class="min-w-[820px]">
+          <div class="grid grid-cols-[72px_1.5fr_90px_2.4fr] items-center border-b border-mcBorder/80 bg-mcHeader/60 px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-mcMuted">
+            <div class="text-center">#</div>
+            <div class="pl-2">Player</div>
+            <div class="text-center">Region</div>
+            <div class="text-center">Tiers</div>
+          </div>
+          <div id="rankingsList" class="divide-y divide-mcBorder/50"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-mcMuted">
+      <p>Nhấn vào bất kỳ hàng người chơi nào để chỉnh sửa bậc Tier, điểm số hoặc xóa.</p>
+      <p>Tổng cộng: <span id="playerCount" class="font-mono font-bold text-slate-200">0</span> người chơi</p>
+    </footer>
+  </main>
+<!-- Add / Edit Player Modal -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="animate-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-mcBorder bg-[#131b26] p-5 sm:p-6 shadow-2xl">
+      <div class="mb-5 flex items-center justify-between border-b border-mcBorder pb-3">
+        <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold uppercase tracking-wide text-white">
+          Add New Player to Rankings
+        </h2>
+        <button id="btnCloseModal" type="button" class="rounded-lg p-1.5 text-mcMuted transition hover:bg-mcSurfaceHover hover:text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="playerForm" class="space-y-5">
+        <input type="hidden" id="editPlayerId" />
+
+        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
+          <div class="flex-1 w-full">
+            <label for="inputName" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">
+              Player Name (Minecraft IGN) <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="inputName"
+              type="text"
+              required
+              maxlength="24"
+              placeholder="e.g., ItzRealMe, Steve_PvP"
+              class="w-full rounded-xl border border-mcBorder bg-mcBg px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+            />
+          </div>
+          <div class="flex items-center gap-3 shrink-0 rounded-xl border border-mcBorder bg-mcBg px-3 py-1.5">
+            <img
+              id="avatarPreview"
+              src="https://mc-heads.net/avatar/Steve/48"
+              alt="Avatar Preview"
+              class="h-10 w-10 rounded-lg border border-mcBorder bg-slate-800 object-cover"
+              onerror="this.src='https://placehold.co/48x48/1a2433/f59e0b?text=MC'"
+            />
+            <div class="text-[11px] leading-tight text-mcMuted">
+              <div class="font-bold text-slate-200">Auto Avatar</div>
+              <div>mc-heads.net</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label for="inputTitle" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">Rank / Title</label>
+            <select id="inputTitle" class="w-full rounded-xl border border-mcBorder bg-mcBg px-3 py-2.5 text-sm font-medium text-white outline-none focus:border-amber-500">
+              <option value="Combat Grandmaster">Combat Grandmaster</option>
+              <option value="Combat Master" selected>Combat Master</option>
+              <option value="Combat Ace">Combat Ace</option>
+              <option value="Combat Specialist">Combat Specialist</option>
+              <option value="Combat Cadet">Combat Cadet</option>
+              <option value="Combat Novice">Combat Novice</option>
+              <option value="Rookie">Rookie</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputPoints" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">Points *</label>
+            <input id="inputPoints" type="number" min="0" max="9999" required value="200" class="w-full rounded-xl border border-mcBorder bg-mcBg px-3.5 py-2.5 font-mono text-sm font-bold text-amber-300 outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="inputRegion" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-mcMuted">Region</label>
+            <select id="inputRegion" class="w-full rounded-xl border border-mcBorder bg-mcBg px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-amber-500">
+              <option value="VN">VN</option>
+              <option value="NA">NA</option>
+              <option value="EU">EU</option>
+              <option value="AS">AS</option>
+              <option value="OC">OC</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-mcMuted">Game Mode Tiers (HT1 → LT5 hoặc -)</label>
+          <div id="modeTierInputs" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-mcBorder pt-4">
+          <button type="button" id="btnDeletePlayer" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-rose-400 transition hover:bg-rose-500/20">
+            Xóa Player
+          </button>
+          <div class="ml-auto flex items-center gap-2.5">
+            <button type="button" id="btnCancelModal" class="rounded-xl border border-mcBorder bg-mcBg px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-300 transition hover:bg-mcSurfaceHover hover:text-white">
+              Hủy
+            </button>
+            <button type="submit" id="btnSavePlayer" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 active:scale-95">
+              <span>+ Add to Rankings</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="animate-pop w-full max-w-md rounded-2xl border border-mcBorder bg-mcSurface p-6 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Thông tin 8atiers</h3>
+        <button id="btnCloseInfo" class="rounded-lg p-1 text-mcMuted hover:bg-mcSurfaceHover hover:text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-300">
+        <p>Bảng xếp hạng PvP Minecraft <strong class="text-amber-400">8atiers</strong>, đồng bộ thời gian thực qua Firestore.</p>
+        <div class="rounded-xl border border-mcBorder bg-mcBg p-3 text-xs space-y-1.5">
+          <div class="font-bold text-slate-200 uppercase tracking-wider">Ý nghĩa các bậc Tier:</div>
+          <p><span class="font-mono font-bold text-amber-400">HT1 / LT1</span> — High Tier 1 / Low Tier 1 (Cao nhất)</p>
+          <p><span class="font-mono font-bold text-purple-400">HT2 / LT2</span> — High Tier 2 / Low Tier 2</p>
+          <p><span class="font-mono font-bold text-orange-400">HT3 / LT3</span> — High Tier 3 / Low Tier 3</p>
+          <p><span class="font-mono font-bold text-sky-400">HT4 / LT4</span> — High Tier 4 / Low Tier 4</p>
+          <p><span class="font-mono font-bold text-slate-400">HT5 / LT5</span> — High Tier 5 / Low Tier 5</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 translate-y-4 rounded-xl border border-mcBorder bg-mcSurface px-4 py-2.5 text-sm font-semibold text-white opacity-0 shadow-2xl transition-all duration-200">
+    Đã lưu!
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyClWonCmW6M8HGQzQyesmoEawEgx5V1rmc",
+      authDomain: "atiers-2ddf2.firebaseapp.com",
+      projectId: "atiers-2ddf2",
+      storageBucket: "atiers-2ddf2.firebasestorage.app",
+      messagingSenderId: "926855181480",
+      appId: "1:926855181480:web:95b45ec0758691b6f4fe9d"
+    };
+
+    const STORAGE_KEY = '8atiers_players_v1';
+
+    const MODES = [
+      { id: 'Overall', label: 'Overall', color: '#facc15', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>` },
+      { id: 'Vanilla', label: 'Vanilla', color: '#c084fc', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polygon points="12 6 17 9 17 15 12 18 7 15 7 9 12 6"/></svg>` },
+      { id: 'UHC',     label: 'UHC',     color: '#f87171', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>` },
+      { id: 'Pot',     label: 'Pot',     color: '#fb7185', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v5l-4.5 7.5A4 4 0 0 0 9 21h6a4 4 0 0 0 3.5-5.5L14 8V3"/></svg>` },
+      { id: 'NethPot', label: 'NethPot', color: '#a78bfa', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-3H6v-2h12v2h-2v3h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>` },
+      { id: 'SMP',     label: 'SMP',     color: '#34d399', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>` },
+      { id: 'Sword',   label: 'Sword',   color: '#38bdf8', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>` },
+      { id: 'Axe',     label: 'Axe',     color: '#60a5fa', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"/><path d="M15 13 9 7l4-4 6 6h3a8 8 0 0 1-7 7z"/></svg>` },
+      { id: 'Mace',    label: 'Mace',    color: '#94a3b8', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 20 8-8"/><rect x="11" y="3" width="10" height="10" rx="2" transform="rotate(45 16 8)"/></svg>` },
+      { id: 'Spear',   label: 'Spear',   color: '#cbd5e1', icon: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m4 20 14-14"/><path d="M15 4h5v5"/></svg>` },
+    ];
+
+    const GAME_MODES_ONLY = MODES.filter(m => m.id !== 'Overall');
+    const TIER_OPTIONS = ['-', 'HT1', 'LT1', 'HT2', 'LT2', 'HT3', 'LT3', 'HT4', 'LT4', 'HT5', 'LT5'];
+    const TIER_SCORE_ORDER = { HT1:10, LT1:9, HT2:8, LT2:7, HT3:6, LT3:5, HT4:4, LT4:3, HT5:2, LT5:1, '-':0 };
+    const REGION_STYLES = {
+      VN: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
+      NA: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
+      EU: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+      AS: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
+      OC: 'bg-sky-500/20 text-sky-300 border-sky-500/35',
+    };
+
+    let players = loadLocalPlayers();
+    let activeCategory = 'Overall';
+    let searchQuery = '';
+    let db = null;
+    let useCloud = false;
+
+    function setSyncStatus(connected, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      label.textContent = text;
+      dot.className = connected
+        ? 'inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
+        : 'inline-block h-2 w-2 rounded-full bg-amber-400';
+    }
+
+    function loadLocalPlayers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalPlayers() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+      } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-4');
+      }, 2200);
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = MODES.map(m => {
+        const isActive = m.id === activeCategory;
+        const activeCls = isActive
+          ? 'bg-mcSurface border-mcBorder border-b-2 border-b-white text-white shadow-lg'
+          : 'bg-mcSurface/40 border-transparent text-mcMuted hover:bg-mcSurface hover:text-slate-200';
+        return `
+          <button type="button" data-cat="${m.id}" class="flex shrink-0 flex-col items-center justify-center gap-1.5 rounded-t-xl border px-4 py-2.5 min-w-[78px] transition ${activeCls}">
+            <span style="color: ${isActive ? m.color : 'currentColor'}">${m.icon}</span>
+            <span class="text-xs font-bold tracking-tight">${m.label}</span>
+          </button>
+        `;
+      }).join('');
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategoryTabs();
+          renderRankings();
+        });
+      });
+    }
+
+    function renderModeTierInputs(selectedTiers = {}) {
+      const container = document.getElementById('modeTierInputs');
+      container.innerHTML = GAME_MODES_ONLY.map(m => {
+        const val = selectedTiers[m.id] || '-';
+        return `
+          <div class="rounded-xl border border-mcBorder bg-mcBg px-3 py-2">
+            <label class="mb-1 flex items-center gap-1.5 text-xs font-bold text-slate-300">
+              <span style="color:${m.color}">${m.icon}</span>
+              ${m.label}
+            </label>
+            <select data-mode="${m.id}" class="mode-tier-select w-full rounded-lg border border-mcBorder bg-mcSurface px-2 py-1.5 font-mono text-xs font-bold text-white outline-none focus:border-amber-500">
+              ${TIER_OPTIONS.map(t => `<option value="${t}" ${t === val ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRankings() {
+      const list = document.getElementById('rankingsList');
+      const q = searchQuery.trim().toLowerCase();
+
+      let filtered = players.filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.title || '').toLowerCase().includes(q));
+
+      if (activeCategory === 'Overall') {
+        filtered.sort((a, b) => (b.points || 0) - (a.points || 0));
+      } else {
+        filtered.sort((a, b) => {
+          const tA = TIER_SCORE_ORDER[(a.tiers && a.tiers[activeCategory]) || '-'] || 0;
+          const tB = TIER_SCORE_ORDER[(b.tiers && b.tiers[activeCategory]) || '-'] || 0;
+          return tB !== tA ? tB - tA : (b.points || 0) - (a.points || 0);
+        });
+      }
+
+      document.getElementById('playerCount').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-16 px-4 text-center">
+            <p class="text-sm font-bold text-slate-200">${q ? 'Không tìm thấy người chơi phù hợp.' : 'Bảng xếp hạng hiện đang trống.'}</p>
+            <p class="mt-1 text-xs text-mcMuted">Nhấn <strong class="text-amber-400">+ ADD PLAYER</strong> ở góc trên để thêm người chơi đầu tiên.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map((p, index) => {
+        const rank = index + 1;
+        const rankCls = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+        const regionCls = REGION_STYLES[p.region] || 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+        const avatarUrl = `https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/48`;
+        const tiersObj = p.tiers || {};
+
+        const badgesHtml = GAME_MODES_ONLY.map(m => {
+          const tVal = tiersObj[m.id] || '-';
+          const tClass = tVal === '-' ? 'tier-NONE' : `tier-${tVal}`;
+          const highlight = activeCategory === m.id ? 'ring-2 ring-white/60 scale-105' : '';
+          return `
+            <div class="flex flex-col items-center gap-1" title="${m.label}: ${tVal}">
+              <div class="flex h-8 w-8 items-center justify-center rounded-full border-2 transition ${tClass} ${highlight}" style="${tVal !== '-' ? `color:${m.color}` : ''}">
+                ${tVal !== '-' ? m.icon : `<span class="text-[11px] font-bold text-slate-600">·</span>`}
+              </div>
+              <span class="font-mono text-[10px] font-extrabold leading-none ${tVal !== '-' ? 'text-slate-200' : 'text-slate-600'}">${tVal}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div data-player-id="${escapeHtml(p.id)}" class="group grid grid-cols-[72px_1.5fr_90px_2.4fr] items-center px-4 py-3 cursor-pointer transition hover:bg-mcSurfaceHover/90">
+            <div class="flex justify-center">
+              <div class="flex h-11 w-12 items-center justify-center rounded-xl font-black italic text-lg ${rankCls}">${rank}.</div>
+            </div>
+            <div class="flex items-center gap-3.5 pl-2 min-w-0">
+              <img src="${avatarUrl}" alt="${escapeHtml(p.name)}" class="h-11 w-11 shrink-0 rounded-lg border border-mcBorder bg-mcBg object-cover shadow-md transition group-hover:scale-105" onerror="this.src='https://placehold.co/48x48/1a2433/f59e0b?text=${encodeURIComponent((p.name || 'MC').slice(0,2).toUpperCase())}'" />
+              <div class="min-w-0">
+                <div class="truncate text-sm font-extrabold text-white">${escapeHtml(p.name)}</div>
+                <div class="truncate text-xs text-mcMuted">${escapeHtml(p.title || 'Combat Master')} · <span class="font-mono font-bold text-amber-300">${p.points || 0} pts</span></div>
+              </div>
+            </div>
+            <div class="flex justify-center">
+              <span class="rounded-md border px-2 py-1 font-mono text-[11px] font-extrabold ${regionCls}">${escapeHtml(p.region || 'VN')}</span>
+            </div>
+            <div class="flex items-center justify-center gap-2">${badgesHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-player-id]').forEach(row => {
+        row.addEventListener('click', () => openEditModal(row.dataset.playerId));
+      });
+    }
+
+    const playerModal = document.getElementById('playerModal');
+    const infoModal = document.getElementById('infoModal');
+    const inputName = document.getElementById('inputName');
+    const avatarPreview = document.getElementById('avatarPreview');
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add New Player to Rankings';
+      document.getElementById('btnSavePlayer').textContent = '+ Add to Rankings';
+      document.getElementById('editPlayerId').value = '';
+      document.getElementById('playerForm').reset();
+      document.getElementById('inputPoints').value = 200;
+      document.getElementById('inputRegion').value = 'VN';
+      document.getElementById('btnDeletePlayer').classList.add('hidden');
+      avatarPreview.src = 'https://mc-heads.net/avatar/Steve/48';
+      renderModeTierInputs({});
+      playerModal.classList.remove('hidden');
+      playerModal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const p = players.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modalTitle').textContent = 'Edit Player Rankings';
+      document.getElementById('btnSavePlayer').textContent = 'Save Changes';
+      document.getElementById('editPlayerId').value = p.id;
+      document.getElementById('inputName').value = p.name;
+      document.getElementById('inputTitle').value = p.title || 'Combat Master';
+      document.getElementById('inputPoints').value = p.points || 0;
+      document.getElementById('inputRegion').value = p.region || 'VN';
+      document.getElementById('btnDeletePlayer').classList.remove('hidden');
+      avatarPreview.src = `https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/48`;
+      renderModeTierInputs(p.tiers || {});
+      playerModal.classList.remove('hidden');
+      playerModal.classList.add('flex');
+    }
+
+    function closePlayerModal() {
+      playerModal.classList.add('hidden');
+      playerModal.classList.remove('flex');
+    }
+
+    inputName.addEventListener('input', () => {
+      const name = inputName.value.trim() || 'Steve';
+      avatarPreview.src = `https://mc-heads.net/avatar/${encodeURIComponent(name)}/48`;
+    });
+
+    document.getElementById('btnAddOpen').addEventListener('click', openAddModal);
+    document.getElementById('btnCloseModal').addEventListener('click', closePlayerModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closePlayerModal);
+
+    document.getElementById('playerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editPlayerId').value || ('p_' + Date.now());
+      const isEdit = Boolean(document.getElementById('editPlayerId').value);
+      const tiers = {};
+      document.querySelectorAll('.mode-tier-select').forEach(sel => {
+        tiers[sel.dataset.mode] = sel.value;
+      });
+      const data = {
+        id,
+        name: inputName.value.trim(),
+        title: document.getElementById('inputTitle').value,
+        points: parseInt(document.getElementById('inputPoints').value, 10) || 0,
+        region: document.getElementById('inputRegion').value,
+        tiers
+      };
+
+      if (useCloud && db) {
+        try {
+          await setDoc(doc(db, '8atiers_players', id), data);
+          showToast(isEdit ? 'Đã cập nhật & đồng bộ!' : 'Đã thêm & đồng bộ!');
+        } catch (err) {
+          console.error(err);
+          showToast('Lỗi ghi Firestore, kiểm tra Rules!');
+        }
+      } else {
+        players = isEdit ? players.map(p => p.id === id ? data : p) : [...players, data];
+        saveLocalPlayers();
+        renderRankings();
+        showToast(isEdit ? 'Đã cập nhật (local)!' : 'Đã thêm (local)!');
+      }
+      closePlayerModal();
+    });
+
+    document.getElementById('btnDeletePlayer').addEventListener('click', async () => {
+      const id = document.getElementById('editPlayerId').value;
+      if (!id) return;
+      if (useCloud && db) {
+        try {
+          await deleteDoc(doc(db, '8atiers_players', id));
+          showToast('Đã xóa & đồng bộ!');
+        } catch (err) {
+          console.error(err);
+          showToast('Lỗi xóa trên Firestore!');
+        }
+      } else {
+        players = players.filter(p => p.id !== id);
+        saveLocalPlayers();
+        renderRankings();
+        showToast('Đã xóa (local)!');
+      }
+      closePlayerModal();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderRankings();
+    });
+
+    document.getElementById('btnInfo').addEventListener('click', () => {
+      infoModal.classList.remove('hidden');
+      infoModal.classList.add('flex');
+    });
+    document.getElementById('btnCloseInfo').addEventListener('click', () => {
+      infoModal.classList.add('hidden');
+      infoModal.classList.remove('flex');
+    });
+
+    renderCategoryTabs();
+    renderRankings();
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      useCloud = true;
+
+      onSnapshot(collection(db, '8atiers_players'), (snapshot) => {
+        players = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocalPlayers();
+        renderRankings();
+        setSyncStatus(true, 'Đã đồng bộ trực tuyến (Firestore)');
+      }, (err) => {
+        console.error('Firestore listener error:', err);
+        useCloud = false;
+        setSyncStatus(false, 'Lỗi kết nối Firestore — dùng tạm localStorage');
+      });
+    } catch (err) {
+      console.error('Firebase init failed:', err);
+      useCloud = false;
+      setSyncStatus(false, 'Không kết nối được Firebase — dùng localStorage');
+    }
+  </script>
+</body>
+</html>
